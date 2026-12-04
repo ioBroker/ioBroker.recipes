@@ -9,7 +9,7 @@ import { join } from 'node:path';
 
 import { ROOT, buildCatalog, recipeFiles, report, validateFiles } from '../lib/catalog.mjs';
 
-const { entries, errors } = validateFiles(recipeFiles());
+const { entries, errors } = validateFiles(recipeFiles(), { orphans: true });
 if (report(errors, { quiet: true })) {
     console.error('dist/recipes.json was not written');
     process.exit(1);

@@ -1,0 +1,58 @@
+{
+    "$schema": "../schema/recipe.schema.json",
+    "id": "temperature-average",
+    "version": "1.0.0",
+    "title": {
+        "en": "Average temperature",
+        "de": "Durchschnittstemperatur"
+    },
+    "description": {
+        "en": "Writes the average of several temperature sensors into a state, for example into 0_userdata.0, whenever one of them changes. Sensors without a value are left out. A recipe in TypeScript.",
+        "de": "Schreibt den Durchschnitt mehrerer Temperatursensoren in einen Datenpunkt, zum Beispiel in 0_userdata.0, sobald sich einer davon ändert. Sensoren ohne Wert werden nicht mitgezählt. Ein Rezept in TypeScript."
+    },
+    "author": "GermanBluefox",
+    "tags": [
+        "temperatur",
+        "durchschnitt",
+        "klima"
+    ],
+    "minJavascript": "10.7.0",
+    "inputs": {
+        "sensors": {
+            "type": "device",
+            "deviceType": [
+                "temperature",
+                "thermostat"
+            ],
+            "multiple": true,
+            "title": {
+                "en": "Temperature sensors",
+                "de": "Temperatursensoren"
+            },
+            "description": {
+                "en": "Thermostats count with their measured temperature",
+                "de": "Thermostate zählen mit ihrer gemessenen Temperatur"
+            }
+        },
+        "target": {
+            "type": "state",
+            "commonType": "number",
+            "write": true,
+            "title": {
+                "en": "State for the average",
+                "de": "Datenpunkt für den Durchschnitt"
+            }
+        },
+        "decimals": {
+            "type": "number",
+            "default": 1,
+            "min": 0,
+            "max": 3,
+            "step": 1,
+            "title": {
+                "en": "Decimal places",
+                "de": "Nachkommastellen"
+            }
+        }
+    }
+}

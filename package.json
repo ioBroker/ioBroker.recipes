@@ -20,6 +20,7 @@
     "devDependencies": {
         "@iobroker/type-detector": "^6.2.0",
         "ajv": "^8.20.0",
-        "fast-xml-parser": "^5.12.1"
+        "fast-xml-parser": "^5.12.1",
+        "typescript": "~6.0.3"
     }
 }

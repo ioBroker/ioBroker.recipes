@@ -2,22 +2,24 @@
 
 [Deutsch](#deutsch)
 
-Ready-made automations ("recipes") for ioBroker. A recipe is a Blockly script with placeholders and a list of
-inputs. In the script editor of ioBroker.javascript the user picks a recipe, assigns their own devices, and gets
-a normal Blockly script under `script.js.Rezepte.*`. There is no runtime of its own: the javascript adapter
-runs the script like any other.
+Ready-made automations ("recipes") for ioBroker. A recipe is a Blockly, JavaScript or TypeScript script with
+placeholders and a list of inputs. In the script editor of ioBroker.javascript the user picks a recipe, assigns
+their own devices, and gets a normal script of the same kind under `script.js.Rezepte.*`. There is no runtime of
+its own: the javascript adapter runs the script like any other.
 
-The catalog lives in this repository: one JSON file per recipe in `recipes/`, changes by pull request, checked
-by CI. The catalog contains Blockly only, no free JavaScript.
+The catalog lives in this repository: one JSON file per recipe in `recipes/`, the code of a JavaScript or
+TypeScript recipe next to it, changes by pull request, checked by CI.
 
 ## Contents
 
 | Path | What |
 |------|------|
 | `recipes/<id>.json` | the recipes |
+| `recipes/<id>.js`, `recipes/<id>.ts` | the code of a JavaScript or TypeScript recipe |
 | `schema/recipe.schema.json` | JSON Schema of a recipe |
 | `lib/template.mjs` | the placeholder engine, without dependencies, so that ioBroker.javascript can use the same code |
 | `lib/check.mjs` | all checks of a recipe |
+| `lib/code.mjs` | the checks of JavaScript and TypeScript |
 | `scripts/validate.mjs` | checks recipes |
 | `scripts/build.mjs` | builds `dist/recipes.json` |
 | `scripts/embed.mjs` | puts a Blockly XML file into a recipe, and back |
@@ -60,10 +62,14 @@ How to submit a recipe: [CONTRIBUTING.md](CONTRIBUTING.md).
 | `title`, `description` | texts per language, `en` and `de` are required |
 | `author` | GitHub user name |
 | `tags` | optional, lower case words |
-| `minJavascript` | lowest version of ioBroker.javascript the recipe runs with; older ones do not show it |
+| `minJavascript` | lowest version of ioBroker.javascript the recipe runs with; older ones do not show it. JavaScript and TypeScript need at least `10.7.0` |
 | `inputs` | what the user chooses; the key is the name used in the placeholders |
 | `blockly` | the Blockly XML with placeholders |
 | `$schema` | optional, for editors; not part of the catalog |
+
+A recipe has one script. A Blockly recipe has it in `blockly`. A JavaScript or TypeScript recipe has no `blockly`:
+its code is in the file `recipes/<id>.js` or `recipes/<id>.ts`, so that it can be read in a pull request like any
+code. The build puts it into the catalog as `javascript` or `typescript`.
 
 ### Inputs
 
@@ -75,7 +81,7 @@ Devices and states need a `title`.
 | `device` | `deviceType`: a type of `@iobroker/type-detector` or a list of them; `multiple` | the ID of the device; its states: `{{name.SET}}` |
 | `state` | `role`, `commonType` (common.type), `write`, `multiple` | the ID of the state |
 | `number` | `default`, `min`, `max`, `step`, `unit` | the number |
-| `boolean` | `default` | `TRUE` or `FALSE`, as the block `logic_boolean` wants it |
+| `boolean` | `default` | `TRUE` or `FALSE`, as the block `logic_boolean` wants it; in code `true` or `false` |
 | `string` | `default`: a text, or a text per language | the text |
 | `duration` | `default`, `min`, `max`, in seconds | the seconds |
 | `time` | `default` as `HH:MM` | `HH:MM`; `{{name.hour}}`, `{{name.minute}}` without leading zero |
@@ -86,11 +92,11 @@ Devices and states need a `title`.
 
 ## Placeholders
 
-The placeholders are written in the Blockly XML. The engine is `lib/template.mjs`.
+The placeholders are written in the Blockly XML or in the code. The engine is `lib/template.mjs`.
 
 | Syntax | |
 |--------|---|
-| `{{name}}` | the value of an input, escaped for XML (`&`, `<`, `>`, `"`, `'`) |
+| `{{name}}` | the value of an input, escaped for XML (`&`, `<`, `>`, `"`, `'`); in code one complete value, see below |
 | `{{name.SET}}` | the ID of the state `SET` of a device. The names are those of the type-detector: `SET`, `ACTUAL`, `ON_SET`, ... |
 | `{{name.id}}`, `{{name.name}}`, `{{name.type}}` | ID, name and device type of a device |
 | `{{name.count}}` | number of items of a list (`multiple: true`) |
@@ -98,9 +104,28 @@ The placeholders are written in the Blockly XML. The engine is `lib/template.mjs
 | `{{#each name}} ... {{/each}}` | once per item of a list. Inside, `name` is the current item. `{{@index}}` counts from 0 |
 | `{{#if name}} ... {{else}} ... {{/if}}` | if the input has a value. `{{else}}` is optional |
 | `{{#if name.ON_SET}}` | if the device has this state |
-| `{{#if name == "text"}}`, `{{#if name != "text"}}` | compares the value as it would be put in, for example `{{#if light.type == "dimmer"}}` |
+| `{{#if name == "text"}}`, `{{#if name != "text"}}` | compares the value as it would be put into the XML, in code without the quotes, for example `{{#if light.type == "dimmer"}}` |
 
 Upper case after the dot is a state, lower case a property. `{{` is reserved for placeholders.
+
+**Placeholders in code.** In JavaScript and TypeScript a placeholder becomes one complete value: a text in double
+quotes (`"hm-rpc.0.ABC.1.STATE"`), a number (in parentheses if it is negative), `true` or `false`. The parts of a
+time, `count` and `@index` are numbers. So a placeholder is written without quotes:
+
+```js
+const motion = {{motion.ACTUAL}};      // const motion = "hm-rpc.0.ABC.1.STATE";
+const delay = {{delay}} * 1000;        // const delay = 120 * 1000;
+const lights = [
+{{#each light}}    {{light.SET}},
+{{/each}}];
+log({{message}});                      // a text from a string input, escaped for JavaScript
+```
+
+Not `'{{motion.ACTUAL}}'` and not inside a template literal: that would be a text with quotes in it, and the
+check rejects it. In a comment a placeholder may stand anywhere. `{{#each}}` and `{{#if}}` work as in Blockly.
+JavaScript runs inside an async function, as in the adapter, so `await` and `return` work at the top. TypeScript
+is compiled by the adapter like any TypeScript script; the check here looks at the syntax, not at the types, so
+test the recipe in an ioBroker.
 
 **`{{#each}}` and statements.** Blockly stores statements that follow each other nested: the second block is in
 the `<next>` of the first one. If what `{{#each}}` repeats is exactly one `<block>` element, the engine links the
@@ -153,6 +178,16 @@ have it.
 - no blocks that read a state synchronously (`get_value`, `get_value_var`): they fail if the javascript instance
   does not subscribe to all states on start. `get_value_async` works in both cases.
 
+For JavaScript and TypeScript, instead of the XML:
+
+- the code is in `recipes/<id>.js` or `recipes/<id>.ts`, not in the JSON, and there is one script only;
+- `minJavascript` is at least `10.7.0`;
+- the code has no syntax errors when it is filled in, in every variant above (TypeScript checks it);
+- every placeholder is a value of its own, not part of a string, a template literal or a name.
+
+The code may use every function of the script API: what it does is checked in the review, see
+[CONTRIBUTING.md](CONTRIBUTING.md#review-criteria).
+
 Whether a recipe really works can only be seen in an ioBroker; see the review criteria in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Catalog
@@ -163,7 +198,8 @@ Whether a recipe really works can only be seen in an ioBroker; see the review cr
 { "format": 1, "buildTime": "2026-11-27T12:00:00.000Z", "recipes": [ ... ] }
 ```
 
-`format` changes only if ioBroker.javascript has to read the file differently. On every push to `main` the
+`format` changes only if ioBroker.javascript has to read the file differently. JavaScript and TypeScript recipes
+did not change it: versions before `10.7.0` do not show them, as their `minJavascript` is higher. On every push to `main` the
 GitHub Action builds the file and publishes it on GitHub Pages:
 `https://iobroker.github.io/ioBroker.recipes/recipes.json`, the schema at `https://iobroker.github.io/ioBroker.recipes/schema/recipe.schema.json`.
 
@@ -178,22 +214,24 @@ MIT, see [LICENSE](LICENSE). A recipe in this catalog is under the same license.
 
 ## Deutsch
 
-Fertige Automationen („Rezepte“) für ioBroker. Ein Rezept ist ein Blockly-Skript mit Platzhaltern und einer
-Liste von Eingaben. Im Skript-Editor des javascript-Adapters wählt man ein Rezept aus, ordnet die eigenen Geräte
-zu und erhält ein normales Blockly-Skript unter `script.js.Rezepte.*`. Es gibt keine eigene Laufzeit: der
-javascript-Adapter führt das Skript aus wie jedes andere.
+Fertige Automationen („Rezepte“) für ioBroker. Ein Rezept ist ein Blockly-, JavaScript- oder TypeScript-Skript mit
+Platzhaltern und einer Liste von Eingaben. Im Skript-Editor des javascript-Adapters wählt man ein Rezept aus,
+ordnet die eigenen Geräte zu und erhält ein normales Skript derselben Art unter `script.js.Rezepte.*`. Es gibt
+keine eigene Laufzeit: der javascript-Adapter führt das Skript aus wie jedes andere.
 
-Der Katalog liegt in diesem Repository: eine JSON-Datei pro Rezept in `recipes/`, Änderungen per Pull Request,
-geprüft von der CI. Der Katalog enthält nur Blockly, kein freies JavaScript.
+Der Katalog liegt in diesem Repository: eine JSON-Datei pro Rezept in `recipes/`, der Code eines JavaScript- oder
+TypeScript-Rezepts daneben, Änderungen per Pull Request, geprüft von der CI.
 
 ### Inhalt
 
 | Pfad | Was |
 |------|-----|
 | `recipes/<id>.json` | die Rezepte |
+| `recipes/<id>.js`, `recipes/<id>.ts` | der Code eines JavaScript- oder TypeScript-Rezepts |
 | `schema/recipe.schema.json` | JSON Schema eines Rezepts |
 | `lib/template.mjs` | die Platzhalter, ohne Abhängigkeiten, damit der javascript-Adapter denselben Code nutzen kann |
 | `lib/check.mjs` | alle Prüfungen eines Rezepts |
+| `lib/code.mjs` | die Prüfungen von JavaScript und TypeScript |
 | `scripts/validate.mjs` | prüft Rezepte |
 | `scripts/build.mjs` | erzeugt `dist/recipes.json` |
 | `scripts/embed.mjs` | legt eine Blockly-XML-Datei in ein Rezept und zurück |
@@ -218,10 +256,14 @@ Das Format zeigt das Beispiel oben.
 | `title`, `description` | Texte pro Sprache, `en` und `de` sind Pflicht |
 | `author` | GitHub-Benutzername |
 | `tags` | optional, kleingeschriebene Wörter |
-| `minJavascript` | niedrigste Version des javascript-Adapters, mit der das Rezept läuft; ältere zeigen es nicht an |
+| `minJavascript` | niedrigste Version des javascript-Adapters, mit der das Rezept läuft; ältere zeigen es nicht an. JavaScript und TypeScript brauchen mindestens `10.7.0` |
 | `inputs` | was der Nutzer auswählt; der Schlüssel ist der Name in den Platzhaltern |
 | `blockly` | das Blockly-XML mit Platzhaltern |
 | `$schema` | optional, für Editoren; nicht Teil des Katalogs |
+
+Ein Rezept hat ein Skript. Ein Blockly-Rezept hat es in `blockly`. Ein JavaScript- oder TypeScript-Rezept hat kein
+`blockly`: Sein Code steht in der Datei `recipes/<id>.js` oder `recipes/<id>.ts`, damit man ihn im Pull Request wie
+jeden Code lesen kann. Der Build legt ihn als `javascript` oder `typescript` in den Katalog.
 
 #### Eingaben
 
@@ -233,7 +275,7 @@ Geräte und Datenpunkte brauchen einen `title`.
 | `device` | `deviceType`: ein Typ des `@iobroker/type-detector` oder eine Liste davon; `multiple` | die ID des Geräts; seine Datenpunkte: `{{name.SET}}` |
 | `state` | `role`, `commonType` (common.type), `write`, `multiple` | die ID des Datenpunkts |
 | `number` | `default`, `min`, `max`, `step`, `unit` | die Zahl |
-| `boolean` | `default` | `TRUE` oder `FALSE`, wie der Baustein `logic_boolean` es braucht |
+| `boolean` | `default` | `TRUE` oder `FALSE`, wie der Baustein `logic_boolean` es braucht; im Code `true` oder `false` |
 | `string` | `default`: ein Text oder ein Text pro Sprache | der Text |
 | `duration` | `default`, `min`, `max`, in Sekunden | die Sekunden |
 | `time` | `default` als `HH:MM` | `HH:MM`; `{{name.hour}}`, `{{name.minute}}` ohne führende Null |
@@ -247,7 +289,7 @@ schreiben darf.
 
 | Schreibweise | |
 |--------------|---|
-| `{{name}}` | der Wert einer Eingabe, für XML maskiert (`&`, `<`, `>`, `"`, `'`) |
+| `{{name}}` | der Wert einer Eingabe, für XML maskiert (`&`, `<`, `>`, `"`, `'`); im Code ein vollständiger Wert, siehe unten |
 | `{{name.SET}}` | die ID des Datenpunkts `SET` eines Geräts. Die Namen sind die des type-detector: `SET`, `ACTUAL`, `ON_SET`, ... |
 | `{{name.id}}`, `{{name.name}}`, `{{name.type}}` | ID, Name und Gerätetyp eines Geräts |
 | `{{name.count}}` | Anzahl der Einträge einer Liste (`multiple: true`) |
@@ -255,10 +297,30 @@ schreiben darf.
 | `{{#each name}} ... {{/each}}` | einmal pro Eintrag einer Liste. Darin ist `name` der aktuelle Eintrag. `{{@index}}` zählt ab 0 |
 | `{{#if name}} ... {{else}} ... {{/if}}` | wenn die Eingabe einen Wert hat. `{{else}}` ist optional |
 | `{{#if name.ON_SET}}` | wenn das Gerät diesen Datenpunkt hat |
-| `{{#if name == "text"}}`, `{{#if name != "text"}}` | vergleicht den Wert, wie er eingesetzt würde, zum Beispiel `{{#if light.type == "dimmer"}}` |
+| `{{#if name == "text"}}`, `{{#if name != "text"}}` | vergleicht den Wert, wie er ins XML eingesetzt würde, im Code ohne die Anführungszeichen, zum Beispiel `{{#if light.type == "dimmer"}}` |
 
 Großbuchstaben nach dem Punkt sind ein Datenpunkt, Kleinbuchstaben eine Eigenschaft. `{{` ist für Platzhalter
 reserviert.
+
+**Platzhalter im Code.** In JavaScript und TypeScript wird ein Platzhalter zu genau einem vollständigen Wert: ein
+Text in doppelten Anführungszeichen (`"hm-rpc.0.ABC.1.STATE"`), eine Zahl (negativ in Klammern), `true` oder
+`false`. Teile einer Uhrzeit, `count` und `@index` sind Zahlen. Ein Platzhalter steht deshalb ohne
+Anführungszeichen:
+
+```js
+const motion = {{motion.ACTUAL}};      // const motion = "hm-rpc.0.ABC.1.STATE";
+const delay = {{delay}} * 1000;        // const delay = 120 * 1000;
+const lights = [
+{{#each light}}    {{light.SET}},
+{{/each}}];
+log({{message}});                      // ein Text aus einer string-Eingabe, für JavaScript maskiert
+```
+
+Nicht `'{{motion.ACTUAL}}'` und nicht in einem Template-String: Das gäbe einen Text mit Anführungszeichen darin, die
+Prüfung lehnt es ab. In einem Kommentar darf ein Platzhalter überall stehen. `{{#each}}` und `{{#if}}` funktionieren
+wie bei Blockly. JavaScript läuft wie im Adapter in einer async-Funktion, `await` und `return` gehen also auch
+oben im Skript. TypeScript übersetzt der Adapter wie jedes TypeScript-Skript; die Prüfung hier sieht nur die
+Syntax, nicht die Typen, also das Rezept in einem ioBroker testen.
 
 **`{{#each}}` und Anweisungen.** Blockly speichert aufeinanderfolgende Anweisungen verschachtelt: der zweite
 Baustein steht im `<next>` des ersten. Ist das, was `{{#each}}` wiederholt, genau ein `<block>`-Element, verkettet
@@ -284,9 +346,17 @@ JavaScript-Funktionen) werden abgelehnt, ebenso Bausteine, die einen Datenpunkt 
 `get_value_var`): Sie scheitern, wenn die javascript-Instanz beim Start nicht alle Datenpunkte abonniert.
 `get_value_async` funktioniert in beiden Fällen.
 
+Bei JavaScript und TypeScript prüft sie statt des XML: Der Code steht in `recipes/<id>.js` oder `recipes/<id>.ts`
+und nicht im JSON, es gibt nur ein Skript, `minJavascript` ist mindestens `10.7.0`, der ausgefüllte Code hat in
+keiner der Varianten oben einen Syntaxfehler (das prüft TypeScript), und jeder Platzhalter ist ein Wert für sich,
+nicht Teil eines Strings, eines Template-Strings oder eines Namens. Der Code darf jede Funktion der Skript-API
+nutzen: Was er tut, prüft das Review, siehe [CONTRIBUTING.md](CONTRIBUTING.md#kriterien-für-das-review).
+
 ### Katalog
 
-`npm run build` schreibt `dist/recipes.json` (`format`, `buildTime`, `recipes`). Bei jedem Push auf `main`
+`npm run build` schreibt `dist/recipes.json` (`format`, `buildTime`, `recipes`). JavaScript- und
+TypeScript-Rezepte haben `format` nicht geändert: Versionen vor `10.7.0` zeigen sie nicht an, weil ihr
+`minJavascript` höher ist. Bei jedem Push auf `main`
 erzeugt die GitHub Action die Datei und veröffentlicht sie auf GitHub Pages:
 `https://iobroker.github.io/ioBroker.recipes/recipes.json`.
 
