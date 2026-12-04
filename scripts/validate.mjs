@@ -2,7 +2,8 @@
 /**
  * Checks recipes: node scripts/validate.mjs [file ...] [--quiet]
  *
- * Without files all of recipes/ are checked. The exit code is 1 if one of them has errors.
+ * Without files all of recipes/ are checked. The code of a JavaScript or TypeScript recipe is read from
+ * recipes/<id>.js or recipes/<id>.ts next to it. The exit code is 1 if one of them has errors.
  */
 import { resolve } from 'node:path';
 
@@ -18,5 +19,6 @@ if (!files.length) {
     process.exit(1);
 }
 
-const { errors } = validateFiles(files);
+// code files without a recipe are only found when all of recipes/ is checked
+const { errors } = validateFiles(files, { orphans: !given.length });
 process.exit(report(errors, { quiet }) ? 1 : 0);

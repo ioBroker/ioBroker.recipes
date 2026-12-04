@@ -2,10 +2,11 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://iobroker.github.io/ioBroker.recipes/schema/recipe.schema.json",
     "title": "ioBroker recipe",
-    "description": "An automation for ioBroker.javascript: a Blockly script with placeholders and the inputs that fill them.",
+    "description": "An automation for ioBroker.javascript: a Blockly, JavaScript or TypeScript script with placeholders and the inputs that fill them.",
+    "$comment": "A recipe has one template: \"blockly\", \"javascript\" or \"typescript\". In the repository the code of a JavaScript or TypeScript recipe is in the file recipes/<id>.js or recipes/<id>.ts; the build puts it into the catalog.",
     "type": "object",
     "additionalProperties": false,
-    "required": ["id", "version", "title", "description", "author", "minJavascript", "inputs", "blockly"],
+    "required": ["id", "version", "title", "description", "author", "minJavascript", "inputs"],
     "properties": {
         "$schema": {
             "type": "string"
@@ -60,6 +61,16 @@
         },
         "blockly": {
             "description": "The Blockly XML of the script, with placeholders (see README.md)",
+            "type": "string",
+            "minLength": 1
+        },
+        "javascript": {
+            "description": "The JavaScript of the script, with placeholders (see README.md). In the repository it is the file recipes/<id>.js.",
+            "type": "string",
+            "minLength": 1
+        },
+        "typescript": {
+            "description": "The TypeScript of the script, with placeholders (see README.md). In the repository it is the file recipes/<id>.ts.",
             "type": "string",
             "minLength": 1
         }

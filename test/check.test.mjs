@@ -51,9 +51,9 @@ function expectError(r, pattern) {
 }
 
 describe('the recipes of the catalog', () => {
-    for (const { file, recipe: r, fileId } of readRecipes(recipeFiles())) {
+    for (const { file, recipe: r, fileId, codeFile, fileErrors = [] } of readRecipes(recipeFiles())) {
         it(`${file} is valid`, () => {
-            assert.deepEqual(checkRecipe(r, { fileId }), []);
+            assert.deepEqual([...fileErrors, ...checkRecipe(r, { fileId, codeFile })], []);
         });
     }
 

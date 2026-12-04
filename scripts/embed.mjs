@@ -15,6 +15,11 @@ if (!recipeFile) {
 }
 
 const recipe = JSON.parse(readFileSync(recipeFile, 'utf8'));
+if (!recipe.blockly && !xmlFile) {
+    // a JavaScript or TypeScript recipe has its code in a file of its own already
+    console.error(`${recipeFile} is no Blockly recipe: its code is in recipes/${recipe.id}.js or recipes/${recipe.id}.ts`);
+    process.exit(1);
+}
 if (xmlFile) {
     recipe.blockly = readFileSync(xmlFile, 'utf8').replace(/\r\n/g, '\n');
     writeFileSync(recipeFile, `${JSON.stringify(recipe, null, 4)}\n`);
