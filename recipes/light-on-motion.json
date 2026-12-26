@@ -1,7 +1,7 @@
 {
     "$schema": "../schema/recipe.schema.json",
     "id": "light-on-motion",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "title": {
         "en": "Light on motion",
         "de": "Licht bei Bewegung"
@@ -19,10 +19,13 @@
     "inputs": {
         "motion": {
             "type": "device",
-            "deviceType": "motion",
+            "deviceType": [
+                "motion",
+                "presence"
+            ],
             "title": {
-                "en": "Motion sensor",
-                "de": "Bewegungsmelder"
+                "en": "Motion or presence sensor",
+                "de": "Bewegungs- oder Präsenzmelder"
             }
         },
         "light": {
