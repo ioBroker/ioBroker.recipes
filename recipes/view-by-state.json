@@ -1,0 +1,118 @@
+{
+    "$schema": "../schema/recipe.schema.json",
+    "id": "view-by-state",
+    "version": "1.0.0",
+    "title": {
+        "en": "vis-2 view by state",
+        "de": "vis-2-Ansicht je nach Zustand"
+    },
+    "description": {
+        "en": "Shows another view in vis-2 when a state changes, for example a dark one on the wall tablet when the night starts. It only switches at the change, so afterwards you can open any other view.",
+        "de": "Zeigt in vis-2 eine andere Ansicht, wenn sich ein Zustand ändert, zum Beispiel eine dunkle auf dem Wandtablet, wenn die Nachtruhe beginnt. Umgeschaltet wird nur beim Wechsel, danach kannst du jede andere Ansicht öffnen."
+    },
+    "author": "GermanBluefox",
+    "tags": [
+        "vis-2",
+        "dashboard",
+        "nacht"
+    ],
+    "minJavascript": "10.7.0",
+    "inputs": {
+        "condition": {
+            "type": "state",
+            "commonType": "boolean",
+            "title": {
+                "en": "State",
+                "de": "Zustand"
+            },
+            "description": {
+                "en": "True or false, for example 0_userdata.0.houseStates.night.active",
+                "de": "Wahr oder falsch, zum Beispiel 0_userdata.0.houseStates.night.active"
+            }
+        },
+        "command": {
+            "type": "state",
+            "commonType": "string",
+            "write": true,
+            "title": {
+                "en": "Command state of vis-2",
+                "de": "Befehls-Datenpunkt von vis-2"
+            },
+            "description": {
+                "en": "Choose vis-2.0.control.command",
+                "de": "Wähle vis-2.0.control.command"
+            }
+        },
+        "viewOn": {
+            "type": "string",
+            "default": "main/Night",
+            "title": {
+                "en": "View while the state is on",
+                "de": "Ansicht, solange der Zustand an ist"
+            },
+            "description": {
+                "en": "As project/view",
+                "de": "Als Projekt/Ansicht"
+            }
+        },
+        "viewOff": {
+            "type": "string",
+            "default": "main/Home",
+            "title": {
+                "en": "View while the state is off",
+                "de": "Ansicht, solange der Zustand aus ist"
+            },
+            "description": {
+                "en": "As project/view",
+                "de": "Als Projekt/Ansicht"
+            }
+        },
+        "browser": {
+            "type": "string",
+            "default": "*",
+            "title": {
+                "en": "ID of the browser",
+                "de": "ID des Browsers"
+            },
+            "description": {
+                "en": "The vis-2 settings show it in the browser it belongs to; * is every browser",
+                "de": "Die Einstellungen von vis-2 zeigen sie im jeweiligen Browser an; * steht für alle Browser"
+            }
+        },
+        "ifUnknown": {
+            "type": "select",
+            "default": "nothing",
+            "options": [
+                {
+                    "value": "on",
+                    "title": {
+                        "en": "As if it were on",
+                        "de": "Wie bei an"
+                    }
+                },
+                {
+                    "value": "off",
+                    "title": {
+                        "en": "As if it were off",
+                        "de": "Wie bei aus"
+                    }
+                },
+                {
+                    "value": "nothing",
+                    "title": {
+                        "en": "Leave the view as it is",
+                        "de": "Ansicht nicht ändern"
+                    }
+                }
+            ],
+            "title": {
+                "en": "If the state becomes unknown",
+                "de": "Wenn der Zustand unbekannt wird"
+            },
+            "description": {
+                "en": "For example because its source has no value",
+                "de": "Zum Beispiel, weil seine Quelle keinen Wert hat"
+            }
+        }
+    }
+}

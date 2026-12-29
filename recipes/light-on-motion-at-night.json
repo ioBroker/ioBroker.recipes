@@ -1,0 +1,120 @@
+{
+    "$schema": "../schema/recipe.schema.json",
+    "id": "light-on-motion-at-night",
+    "version": "1.0.0",
+    "title": {
+        "en": "Light on motion, dimmed at night",
+        "de": "Licht bei Bewegung, nachts gedimmt"
+    },
+    "description": {
+        "en": "Switches dimmers on when a motion sensor detects motion: bright by day, dimmed at night, and off again after a delay without motion. Lamps that were already on stay as they are. The night is a state you choose, for example from the recipe \"House states\".",
+        "de": "Schaltet Dimmer ein, wenn ein Bewegungsmelder eine Bewegung erkennt: tagsüber hell, nachts gedimmt, und nach einer Verzögerung ohne Bewegung wieder aus. Lampen, die schon an waren, bleiben, wie sie sind. Die Nachtruhe ist ein Datenpunkt deiner Wahl, zum Beispiel aus dem Rezept „Hauszustände“."
+    },
+    "author": "GermanBluefox",
+    "tags": [
+        "licht",
+        "bewegung",
+        "nacht"
+    ],
+    "minJavascript": "10.7.0",
+    "inputs": {
+        "motion": {
+            "type": "device",
+            "deviceType": [
+                "motion",
+                "presence"
+            ],
+            "title": {
+                "en": "Motion or presence sensor",
+                "de": "Bewegungs- oder Präsenzmelder"
+            }
+        },
+        "lights": {
+            "type": "device",
+            "deviceType": "dimmer",
+            "multiple": true,
+            "title": {
+                "en": "Dimmers",
+                "de": "Dimmer"
+            }
+        },
+        "night": {
+            "type": "state",
+            "commonType": "boolean",
+            "title": {
+                "en": "Night",
+                "de": "Nachtruhe"
+            },
+            "description": {
+                "en": "True at night, for example 0_userdata.0.houseStates.night.active",
+                "de": "Wahr in der Nacht, zum Beispiel 0_userdata.0.houseStates.night.active"
+            }
+        },
+        "nightLevel": {
+            "type": "number",
+            "default": 10,
+            "min": 1,
+            "max": 100,
+            "unit": "%",
+            "title": {
+                "en": "Level at night",
+                "de": "Helligkeit in der Nacht"
+            }
+        },
+        "dayLevel": {
+            "type": "number",
+            "default": 100,
+            "min": 1,
+            "max": 100,
+            "unit": "%",
+            "title": {
+                "en": "Level by day",
+                "de": "Helligkeit am Tag"
+            }
+        },
+        "delay": {
+            "type": "duration",
+            "default": 120,
+            "min": 1,
+            "title": {
+                "en": "Switch off after no motion for",
+                "de": "Ausschalten nach keiner Bewegung für"
+            }
+        },
+        "ifUnknown": {
+            "type": "select",
+            "default": "night",
+            "options": [
+                {
+                    "value": "night",
+                    "title": {
+                        "en": "Dimmed, as at night",
+                        "de": "Gedimmt wie in der Nacht"
+                    }
+                },
+                {
+                    "value": "day",
+                    "title": {
+                        "en": "Bright, as by day",
+                        "de": "Hell wie am Tag"
+                    }
+                },
+                {
+                    "value": "nothing",
+                    "title": {
+                        "en": "Leave the lights off",
+                        "de": "Licht aus lassen"
+                    }
+                }
+            ],
+            "title": {
+                "en": "If the night is unknown",
+                "de": "Wenn die Nachtruhe unbekannt ist"
+            },
+            "description": {
+                "en": "For example because its source has no value",
+                "de": "Zum Beispiel, weil ihre Quelle keinen Wert hat"
+            }
+        }
+    }
+}

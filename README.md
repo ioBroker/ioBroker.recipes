@@ -163,6 +163,36 @@ have it.
 
 **Optional inputs** may only be used inside `{{#if name}}`. A list may be empty and needs no condition.
 
+## Shared house states
+
+A scene "Good night" switches the lights off, but the motion sensor in the hall does not know that everybody sleeps.
+The recipe `house-states` keeps such knowledge in one place, for all rules: presence, night, guests and vacation. For
+a single action a scene is enough.
+
+The states are below `0_userdata.0.houseStates`, or in the folder you choose; `<state>` is `presence`, `night`,
+`guests` or `vacation`:
+
+| State | |
+|-------|---|
+| `<state>.active` | the result: `true`, `false`, or empty (`null`) if it is unknown. This is the one your rules read |
+| `<state>.why` | why it is so: the source, or the exception with the time it still lasts |
+| `<state>.switch` | only if you chose no source: a switch that is the source. The night follows the clock instead |
+| `<state>.exception.mode` | write `1` (on) or `2` (off) to start an exception, `0` to end it |
+| `<state>.exception.until` | its end: `10:00` is the next 10 o'clock, or `2027-01-31 10:00`. Without an end the length from the inputs applies |
+| `<state>.exception.reason` | a text, for example who the guests are |
+| `overview` | everything as an HTML table, for example for the widget "String (unescaped)" of vis-2 |
+
+An exception goes before the source and survives a restart. When it is over, the source applies as it is then. The
+recipe never writes to a source. If the source has no value or a bad quality, the result is unknown and not off:
+every rule decides itself what it does then. Presence often comes from phones, so do not use it alone for anything
+that has to be safe.
+
+Three small recipes show how to use a house state. They work with any other state that is true or false as well:
+
+- `light-on-motion-at-night`: light on motion, dimmed at night;
+- `value-by-state`: one number while the state is on and another one while it is off, for example the volume of announcements or the brightness of a wall tablet;
+- `view-by-state`: another view in vis-2 when the state changes.
+
 ## Checks
 
 `npm run validate` checks:
@@ -335,6 +365,37 @@ nötig: der javascript-Adapter schlägt nur Geräte vor, die ihn haben.
 
 **Optionale Eingaben** dürfen nur innerhalb von `{{#if name}}` stehen. Eine Liste darf leer sein und braucht
 keine Bedingung.
+
+### Gemeinsame Hauszustände
+
+Eine Szene „Gute Nacht“ schaltet das Licht aus, aber der Bewegungsmelder im Flur weiß nicht, dass alle schlafen. Das
+Rezept `house-states` hält solches Wissen an einer Stelle für alle Regeln bereit: Anwesenheit, Nachtruhe, Gäste und
+Urlaub. Für eine einzelne Aktion genügt eine Szene.
+
+Die Datenpunkte liegen unter `0_userdata.0.houseStates` oder in dem Ordner, den du wählst; `<zustand>` ist
+`presence`, `night`, `guests` oder `vacation`:
+
+| Datenpunkt | |
+|------------|---|
+| `<zustand>.active` | das Ergebnis: `true`, `false` oder leer (`null`), wenn es unbekannt ist. Diesen Datenpunkt lesen deine Regeln |
+| `<zustand>.why` | warum das so ist: die Quelle oder die Ausnahme mit ihrer Restzeit |
+| `<zustand>.switch` | nur ohne gewählte Quelle: ein Schalter, der die Quelle ist. Die Nachtruhe folgt stattdessen der Uhr |
+| `<zustand>.exception.mode` | `1` (an) oder `2` (aus) schreiben startet eine Ausnahme, `0` beendet sie |
+| `<zustand>.exception.until` | ihr Ende: `10:00` ist das nächste Mal 10 Uhr, oder `2027-01-31 10:00`. Ohne Ende gilt die Dauer aus den Eingaben |
+| `<zustand>.exception.reason` | ein Text, zum Beispiel, wer zu Gast ist |
+| `overview` | alles als HTML-Tabelle, zum Beispiel für das Widget „String (unescaped)“ von vis-2 |
+
+Eine Ausnahme geht der Quelle vor und übersteht einen Neustart. Ist sie vorbei, gilt die Quelle, wie sie dann ist. Das
+Rezept schreibt nie in eine Quelle. Hat die Quelle keinen Wert oder eine schlechte Qualität, ist das Ergebnis
+unbekannt und nicht aus: Jede Regel entscheidet selbst, was sie dann tut. Anwesenheit kommt oft vom Smartphone,
+verwende sie deshalb nicht allein für etwas, das sicher sein muss.
+
+Drei kleine Rezepte zeigen, wie man einen Hauszustand verwendet. Sie funktionieren auch mit jedem anderen Datenpunkt,
+der wahr oder falsch ist:
+
+- `light-on-motion-at-night`: Licht bei Bewegung, nachts gedimmt;
+- `value-by-state`: eine Zahl, solange der Zustand an ist, und eine andere, solange er aus ist, zum Beispiel die Lautstärke der Durchsagen oder die Helligkeit eines Wandtablets;
+- `view-by-state`: eine andere Ansicht in vis-2, wenn sich der Zustand ändert.
 
 ### Prüfungen
 

@@ -1,0 +1,124 @@
+{
+    "$schema": "../schema/recipe.schema.json",
+    "id": "house-states",
+    "version": "1.0.0",
+    "title": {
+        "en": "House states",
+        "de": "Hauszustände"
+    },
+    "description": {
+        "en": "Presence, night, guests and vacation as shared states that all your rules can read, for example that everybody sleeps. Every state follows a source you choose, such as an adapter for residents; without one it gets a switch, and the night follows the clock. An exception with an end and a reason goes first until it is over, also after a restart. The recipe creates its states in a folder of 0_userdata.0 and never writes to your sources. A state that nobody knows is unknown and not off. Presence often comes from phones, so do not use it alone for anything that has to be safe.",
+        "de": "Anwesenheit, Nachtruhe, Gäste und Urlaub als gemeinsame Zustände, die alle Regeln lesen können, zum Beispiel dass alle schlafen. Jeder Zustand folgt einer Quelle deiner Wahl, etwa einem Adapter für Bewohner; ohne Quelle bekommt er einen Schalter, und die Nachtruhe folgt der Uhr. Eine Ausnahme mit Ende und Grund geht vor, bis sie abläuft, auch nach einem Neustart. Das Rezept legt seine Datenpunkte in einem Ordner von 0_userdata.0 an und schreibt nie in deine Quellen. Was niemand weiß, ist unbekannt und nicht aus. Anwesenheit kommt oft vom Smartphone, verwende sie deshalb nicht allein für etwas, das sicher sein muss."
+    },
+    "author": "GermanBluefox",
+    "tags": [
+        "anwesenheit",
+        "nacht",
+        "gäste",
+        "urlaub"
+    ],
+    "minJavascript": "10.7.0",
+    "inputs": {
+        "presence": {
+            "type": "state",
+            "commonType": "boolean",
+            "optional": true,
+            "title": {
+                "en": "Source: somebody is at home",
+                "de": "Quelle: jemand ist zu Hause"
+            },
+            "description": {
+                "en": "True or false. Without a source the recipe creates a switch.",
+                "de": "Wahr oder falsch. Ohne Quelle legt das Rezept einen Schalter an."
+            }
+        },
+        "night": {
+            "type": "state",
+            "commonType": "boolean",
+            "optional": true,
+            "title": {
+                "en": "Source: everybody sleeps",
+                "de": "Quelle: alle schlafen"
+            },
+            "description": {
+                "en": "True or false. Without a source the night follows the two times below.",
+                "de": "Wahr oder falsch. Ohne Quelle gelten für die Nachtruhe die beiden Uhrzeiten unten."
+            }
+        },
+        "guests": {
+            "type": "state",
+            "commonType": "boolean",
+            "optional": true,
+            "title": {
+                "en": "Source: guests are there",
+                "de": "Quelle: Gäste sind da"
+            },
+            "description": {
+                "en": "True or false. Without a source the recipe creates a switch.",
+                "de": "Wahr oder falsch. Ohne Quelle legt das Rezept einen Schalter an."
+            }
+        },
+        "vacation": {
+            "type": "state",
+            "commonType": "boolean",
+            "optional": true,
+            "title": {
+                "en": "Source: vacation",
+                "de": "Quelle: Urlaub"
+            },
+            "description": {
+                "en": "True or false. Without a source the recipe creates a switch.",
+                "de": "Wahr oder falsch. Ohne Quelle legt das Rezept einen Schalter an."
+            }
+        },
+        "nightStart": {
+            "type": "time",
+            "default": "22:00",
+            "title": {
+                "en": "Night from",
+                "de": "Nachtruhe von"
+            },
+            "description": {
+                "en": "Only used without a source for the night",
+                "de": "Gilt nur ohne Quelle für die Nachtruhe"
+            }
+        },
+        "nightEnd": {
+            "type": "time",
+            "default": "06:00",
+            "title": {
+                "en": "Night until",
+                "de": "Nachtruhe bis"
+            },
+            "description": {
+                "en": "Only used without a source for the night",
+                "de": "Gilt nur ohne Quelle für die Nachtruhe"
+            }
+        },
+        "exceptionLength": {
+            "type": "duration",
+            "default": 43200,
+            "min": 60,
+            "title": {
+                "en": "Length of an exception without an end",
+                "de": "Dauer einer Ausnahme ohne Ende"
+            },
+            "description": {
+                "en": "Applies if you start an exception and do not say how long it lasts",
+                "de": "Gilt, wenn du eine Ausnahme startest und nicht angibst, wie lange sie dauert"
+            }
+        },
+        "base": {
+            "type": "string",
+            "default": "0_userdata.0.houseStates",
+            "title": {
+                "en": "Folder for the states",
+                "de": "Ordner für die Datenpunkte"
+            },
+            "description": {
+                "en": "Must be below 0_userdata.0",
+                "de": "Muss unter 0_userdata.0 liegen"
+            }
+        }
+    }
+}
