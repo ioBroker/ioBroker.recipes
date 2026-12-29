@@ -1,0 +1,98 @@
+{
+    "$schema": "../schema/recipe.schema.json",
+    "id": "value-by-state",
+    "version": "1.0.0",
+    "title": {
+        "en": "Value by state",
+        "de": "Wert je nach Zustand"
+    },
+    "description": {
+        "en": "Writes one number while a state is on and another one while it is off, for example a low volume for announcements at night, or less brightness for a wall tablet. It writes when the state changes and when the script starts; in between you can change the value yourself.",
+        "de": "Schreibt eine Zahl, solange ein Zustand an ist, und eine andere, solange er aus ist, zum Beispiel nachts leise Durchsagen oder weniger Helligkeit für ein Wandtablet. Geschrieben wird, wenn sich der Zustand ändert und wenn das Skript startet; dazwischen kannst du den Wert selbst ändern."
+    },
+    "author": "GermanBluefox",
+    "tags": [
+        "lautstärke",
+        "helligkeit",
+        "nacht"
+    ],
+    "minJavascript": "10.7.0",
+    "inputs": {
+        "condition": {
+            "type": "state",
+            "commonType": "boolean",
+            "title": {
+                "en": "State",
+                "de": "Zustand"
+            },
+            "description": {
+                "en": "True or false, for example 0_userdata.0.houseStates.night.active",
+                "de": "Wahr oder falsch, zum Beispiel 0_userdata.0.houseStates.night.active"
+            }
+        },
+        "target": {
+            "type": "state",
+            "commonType": "number",
+            "write": true,
+            "title": {
+                "en": "State for the number",
+                "de": "Datenpunkt für die Zahl"
+            },
+            "description": {
+                "en": "For example the volume of announcements",
+                "de": "Zum Beispiel die Lautstärke der Durchsagen"
+            }
+        },
+        "valueOn": {
+            "type": "number",
+            "default": 10,
+            "title": {
+                "en": "Value while the state is on",
+                "de": "Wert, solange der Zustand an ist"
+            }
+        },
+        "valueOff": {
+            "type": "number",
+            "default": 40,
+            "title": {
+                "en": "Value while the state is off",
+                "de": "Wert, solange der Zustand aus ist"
+            }
+        },
+        "ifUnknown": {
+            "type": "select",
+            "default": "nothing",
+            "options": [
+                {
+                    "value": "on",
+                    "title": {
+                        "en": "As if it were on",
+                        "de": "Wie bei an"
+                    }
+                },
+                {
+                    "value": "off",
+                    "title": {
+                        "en": "As if it were off",
+                        "de": "Wie bei aus"
+                    }
+                },
+                {
+                    "value": "nothing",
+                    "title": {
+                        "en": "Leave the value as it is",
+                        "de": "Wert nicht ändern"
+                    }
+                }
+            ],
+            "title": {
+                "en": "If the state is unknown",
+                "de": "Wenn der Zustand unbekannt ist"
+            },
+            "description": {
+                "en": "For example because its source has no value",
+                "de": "Zum Beispiel, weil seine Quelle keinen Wert hat"
+            }
+        }
+    }
+}
